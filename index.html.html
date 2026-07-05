@@ -1,0 +1,431 @@
+<div id="root-wrapper">
+<style>
+  #root-wrapper {
+    --paper: #F6F3EA;
+    --paper-line: #E4DFD0;
+    --ink: #20302B;
+    --ink-soft: #55625B;
+    --teal: #2F6F5E;
+    --gold: #A9781F;
+    --rust: #A8472C;
+    --card: #FFFDF7;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 28px 16px 60px;
+    box-sizing: border-box;
+  }
+  #root-wrapper * { box-sizing: border-box; }
+  .rw-mono { font-family: 'JetBrains Mono', 'IBM Plex Mono', monospace; }
+
+  .rw-container { max-width: 720px; margin: 0 auto; }
+
+  .rw-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 14px;
+    margin-bottom: 24px;
+  }
+  .rw-title {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  .rw-subtitle {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-top: 4px;
+  }
+  .rw-datebadge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 5px 10px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+
+  .rw-streak-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .rw-stamp {
+    flex: 1;
+    min-width: 130px;
+    background: var(--card);
+    border: 1px solid var(--paper-line);
+    border-radius: 6px;
+    padding: 14px 16px;
+    position: relative;
+  }
+  .rw-stamp-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--teal);
+  }
+  .rw-stamp-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    margin-top: 4px;
+  }
+
+  .rw-card {
+    background: var(--card);
+    border: 1px solid var(--paper-line);
+    border-radius: 8px;
+    padding: 20px 22px;
+    margin-bottom: 20px;
+  }
+  .rw-card-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--teal);
+    margin-bottom: 6px;
+  }
+  .rw-card-eyebrow.rw-gold { color: var(--gold); }
+  .rw-card-eyebrow.rw-rust { color: var(--rust); }
+  .rw-card h3 {
+    margin: 0 0 10px 0;
+    font-size: 18px;
+  }
+  .rw-card p { line-height: 1.55; font-size: 14.5px; color: var(--ink); }
+
+  .rw-snippet {
+    background: #1E2A26;
+    color: #E9E4D6;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    padding: 14px 16px;
+    border-radius: 6px;
+    overflow-x: auto;
+    white-space: pre;
+    margin: 10px 0;
+  }
+
+  .rw-quiz-opts {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .rw-opt {
+    text-align: left;
+    background: var(--paper);
+    border: 1px solid var(--paper-line);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 14px;
+    cursor: pointer;
+    color: var(--ink);
+    transition: border-color 0.15s ease, background 0.15s ease;
+    font-family: inherit;
+  }
+  .rw-opt:hover { border-color: var(--teal); }
+  .rw-opt.correct { background: #E4F0EA; border-color: var(--teal); color: var(--teal); font-weight: 600; }
+  .rw-opt.wrong { background: #F5E3DE; border-color: var(--rust); color: var(--rust); }
+  .rw-opt:disabled { cursor: default; }
+
+  .rw-feedback { margin-top: 10px; font-size: 13.5px; color: var(--ink-soft); }
+
+  .rw-btnrow { display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+  .rw-btn {
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+  }
+  .rw-btn-primary { background: var(--teal); color: #fff; }
+  .rw-btn-primary:disabled { background: #A9C3BB; cursor: default; }
+  .rw-btn-ghost { background: transparent; color: var(--ink); border: 1px solid var(--paper-line); }
+  .rw-btn-ghost:hover { border-color: var(--ink); }
+
+  .rw-footer-note {
+    font-size: 12px;
+    color: var(--ink-soft);
+    text-align: center;
+    margin-top: 8px;
+  }
+  .rw-loading { text-align: center; padding: 60px 0; color: var(--ink-soft); font-size: 14px; }
+</style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+
+<div class="rw-container">
+  <div class="rw-header">
+    <div>
+      <p class="rw-title">Daily Build Log</p>
+      <p class="rw-subtitle">Python &amp; AI/ML practice — one snippet, one quiz, every day</p>
+    </div>
+    <div class="rw-datebadge" id="rw-date"></div>
+  </div>
+
+  <div class="rw-streak-row">
+    <div class="rw-stamp">
+      <div class="rw-stamp-num" id="rw-streak-num">–</div>
+      <div class="rw-stamp-label">Day streak</div>
+    </div>
+    <div class="rw-stamp">
+      <div class="rw-stamp-num" id="rw-total-num">–</div>
+      <div class="rw-stamp-label">Total sessions</div>
+    </div>
+    <div class="rw-stamp">
+      <div class="rw-stamp-num" id="rw-quiz-num">–</div>
+      <div class="rw-stamp-label">Quiz correct</div>
+    </div>
+  </div>
+
+  <div id="rw-app">
+    <div class="rw-loading">Loading today's set…</div>
+  </div>
+
+  <p class="rw-footer-note">Progress is saved to your account and will be here tomorrow. Come back once a day.</p>
+</div>
+</div>
+
+<script>
+(function() {
+  const CODE_SNIPPETS = [
+    { title: "List comprehension vs loop", tag: "python basics",
+      code: `squares = [x**2 for x in range(10) if x % 2 == 0]\nprint(squares)\n# [0, 4, 16, 36, 64]`,
+      note: "List comprehensions are usually faster and more Pythonic than building a list with .append() in a for-loop." },
+    { title: "NumPy broadcasting", tag: "numpy",
+      code: `import numpy as np\na = np.array([[1, 2, 3], [4, 5, 6]])\nb = np.array([10, 20, 30])\nprint(a + b)\n# [[11 22 33]\n#  [14 25 36]]`,
+      note: "NumPy 'broadcasts' the smaller array across the larger one without copying data — this is why vectorized code beats manual loops." },
+    { title: "Train/test split", tag: "scikit-learn",
+      code: `from sklearn.model_selection import train_test_split\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.2, random_state=42\n)`,
+      note: "random_state fixes the shuffle so your split is reproducible — always set it in experiments you want to compare." },
+    { title: "Class inheritance", tag: "oop",
+      code: `class Animal:\n    def speak(self):\n        return "..."\n\nclass Dog(Animal):\n    def speak(self):\n        return "Woof"\n\nprint(Dog().speak())  # Woof`,
+      note: "Overriding a parent method is how subclasses customize shared behavior without rewriting the whole class." },
+    { title: "Gradient descent step", tag: "ml math",
+      code: `w = w - learning_rate * gradient\n# repeat until gradient ~ 0 or max_iter reached`,
+      note: "This one line is the core of almost every neural network training loop — the rest is just computing the gradient efficiently." },
+    { title: "Dictionary comprehension", tag: "python basics",
+      code: `words = ["apple", "kiwi", "banana"]\nlengths = {w: len(w) for w in words}\nprint(lengths)\n# {'apple': 5, 'kiwi': 4, 'banana': 6}`,
+      note: "Same idea as list comprehensions, but building key-value pairs — very handy for quick lookups from a list." },
+    { title: "PyTorch tensor basics", tag: "pytorch",
+      code: `import torch\nx = torch.tensor([1.0, 2.0, 3.0], requires_grad=True)\ny = (x ** 2).sum()\ny.backward()\nprint(x.grad)  # tensor([2., 4., 6.])`,
+      note: "requires_grad=True tells PyTorch to track operations on this tensor so it can compute gradients automatically." },
+    { title: "Recursion: factorial", tag: "algorithms",
+      code: `def factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\n\nprint(factorial(5))  # 120`,
+      note: "Every recursive function needs a base case — without it, this would recurse forever and crash with a stack overflow." },
+    { title: "Pandas groupby", tag: "pandas",
+      code: `import pandas as pd\ndf = pd.DataFrame({"team": ["A","A","B"], "score": [10,20,30]})\nprint(df.groupby("team")["score"].mean())\n# A    15.0\n# B    30.0`,
+      note: "groupby + an aggregation (mean, sum, count) is the pattern behind most real-world data summaries." },
+    { title: "Binary search", tag: "algorithms",
+      code: `def binary_search(arr, target):\n    lo, hi = 0, len(arr) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1`,
+      note: "O(log n) instead of O(n) — but only works on sorted data. A classic interview question for a reason." },
+    { title: "Softmax function", tag: "ml math",
+      code: `import numpy as np\ndef softmax(x):\n    e_x = np.exp(x - np.max(x))\n    return e_x / e_x.sum()\n\nprint(softmax([2.0, 1.0, 0.1]))`,
+      note: "Subtracting max(x) before exponentiating avoids numerical overflow — a small trick that matters a lot in practice." },
+    { title: "Lambda + map/filter", tag: "python basics",
+      code: `nums = [1, 2, 3, 4, 5, 6]\nevens = list(filter(lambda x: x % 2 == 0, nums))\ndoubled = list(map(lambda x: x * 2, nums))\nprint(evens, doubled)`,
+      note: "map/filter with lambdas are handy one-liners, but list comprehensions are often considered more readable for the same job." }
+  ];
+
+  const QUIZ_BANK = [
+    { q: "What does 'overfitting' mean in machine learning?", tag: "ml concepts",
+      options: [
+        "The model performs well on training data but poorly on new data",
+        "The model trains too slowly",
+        "The dataset has too many features",
+        "The model uses too much memory"
+      ], answer: 0 },
+    { q: "In Big-O notation, what is the time complexity of binary search?", tag: "algorithms",
+      options: ["O(n)", "O(log n)", "O(n^2)", "O(1)"], answer: 1 },
+    { q: "Which data structure uses LIFO (Last In, First Out) order?", tag: "cs fundamentals",
+      options: ["Queue", "Stack", "Linked list", "Hash map"], answer: 1 },
+    { q: "In Python, what does 'self' refer to inside a class method?", tag: "python basics",
+      options: ["The class itself", "The current instance of the object", "A global variable", "The parent class"], answer: 1 },
+    { q: "What is the purpose of an activation function in a neural network?", tag: "ml concepts",
+      options: [
+        "To normalize the dataset",
+        "To introduce non-linearity so the network can learn complex patterns",
+        "To reduce the number of layers",
+        "To speed up file loading"
+      ], answer: 1 },
+    { q: "Which of these is NOT a supervised learning algorithm?", tag: "ml concepts",
+      options: ["Linear regression", "K-means clustering", "Decision tree", "Logistic regression"], answer: 1 },
+    { q: "What does 'mutable' mean in Python?", tag: "python basics",
+      options: [
+        "The object's value can be changed after creation",
+        "The object cannot be changed after creation",
+        "The object is stored on disk",
+        "The object is a function"
+      ], answer: 0 },
+    { q: "What is the main purpose of a validation set?", tag: "ml concepts",
+      options: [
+        "To train the final model",
+        "To tune hyperparameters without touching the test set",
+        "To store raw data",
+        "To visualize results"
+      ], answer: 1 },
+    { q: "In Git, what command creates a new branch?", tag: "tools",
+      options: ["git branch new-branch", "git make new-branch", "git create new-branch", "git new new-branch"], answer: 0 },
+    { q: "What does 'epoch' mean when training a neural network?", tag: "ml concepts",
+      options: [
+        "One full pass through the entire training dataset",
+        "A single training example",
+        "The learning rate value",
+        "A type of loss function"
+      ], answer: 0 },
+    { q: "Which sorting algorithm has the best average time complexity?", tag: "algorithms",
+      options: ["Bubble sort O(n^2)", "Merge sort O(n log n)", "Selection sort O(n^2)", "Insertion sort O(n^2)"], answer: 1 },
+    { q: "What is a 'hash collision'?", tag: "cs fundamentals",
+      options: [
+        "Two different keys mapping to the same hash bucket",
+        "A hash function crashing",
+        "Using two hash tables together",
+        "A syntax error in hashing code"
+      ], answer: 0 }
+  ];
+
+  function dayOfYear(d) {
+    const start = new Date(d.getFullYear(), 0, 0);
+    const diff = d - start;
+    return Math.floor(diff / 86400000);
+  }
+
+  const today = new Date();
+  const doy = dayOfYear(today);
+  const snippet = CODE_SNIPPETS[doy % CODE_SNIPPETS.length];
+  const quiz = QUIZ_BANK[doy % QUIZ_BANK.length];
+  const dateStr = today.toLocaleDateString(undefined, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+  const todayKey = today.toISOString().slice(0, 10);
+
+  document.getElementById('rw-date').textContent = dateStr;
+
+  const STORAGE_KEY = 'practice-tracker-state';
+
+  async function loadState() {
+    try {
+      const res = await window.storage.get(STORAGE_KEY, false);
+      if (res && res.value) return JSON.parse(res.value);
+    } catch (e) {}
+    return { streak: 0, total: 0, quizCorrect: 0, lastPracticeDate: null, quizAnsweredDate: null };
+  }
+
+  async function saveState(state) {
+    try {
+      await window.storage.set(STORAGE_KEY, JSON.stringify(state), false);
+    } catch (e) {
+      console.error('Storage error', e);
+    }
+  }
+
+  function renderStats(state) {
+    document.getElementById('rw-streak-num').textContent = state.streak;
+    document.getElementById('rw-total-num').textContent = state.total;
+    document.getElementById('rw-quiz-num').textContent = state.quizCorrect;
+  }
+
+  function yesterday(dateStr) {
+    const d = new Date(dateStr);
+    d.setDate(d.getDate() - 1);
+    return d.toISOString().slice(0, 10);
+  }
+
+  async function markPracticed(state) {
+    if (state.lastPracticeDate === todayKey) return state;
+    if (state.lastPracticeDate === yesterday(todayKey)) {
+      state.streak += 1;
+    } else {
+      state.streak = 1;
+    }
+    state.total += 1;
+    state.lastPracticeDate = todayKey;
+    await saveState(state);
+    return state;
+  }
+
+  function renderApp(state) {
+    const app = document.getElementById('rw-app');
+    const alreadyPracticed = state.lastPracticeDate === todayKey;
+    const alreadyAnsweredQuiz = state.quizAnsweredDate === todayKey;
+
+    app.innerHTML = `
+      <div class="rw-card">
+        <div class="rw-card-eyebrow">Code snippet · ${snippet.tag}</div>
+        <h3>${snippet.title}</h3>
+        <div class="rw-snippet">${snippet.code.replace(/</g, '&lt;')}</div>
+        <p>${snippet.note}</p>
+        <div class="rw-btnrow">
+          <button id="rw-practiced-btn" class="rw-btn rw-btn-primary" ${alreadyPracticed ? 'disabled' : ''}>
+            ${alreadyPracticed ? "Marked as practiced today ✓" : "I practiced this today"}
+          </button>
+        </div>
+      </div>
+
+      <div class="rw-card">
+        <div class="rw-card-eyebrow rw-gold">Quick quiz · ${quiz.tag}</div>
+        <h3>${quiz.q}</h3>
+        <div class="rw-quiz-opts" id="rw-quiz-opts"></div>
+        <div class="rw-feedback" id="rw-quiz-feedback"></div>
+      </div>
+    `;
+
+    document.getElementById('rw-practiced-btn').addEventListener('click', async () => {
+      state = await markPracticed(state);
+      renderStats(state);
+      renderApp(state);
+    });
+
+    const optsContainer = document.getElementById('rw-quiz-opts');
+    quiz.options.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'rw-opt';
+      btn.textContent = opt;
+      if (alreadyAnsweredQuiz) {
+        btn.disabled = true;
+        if (idx === quiz.answer) btn.classList.add('correct');
+      }
+      btn.addEventListener('click', async () => {
+        if (state.quizAnsweredDate === todayKey) return;
+        const allBtns = optsContainer.querySelectorAll('.rw-opt');
+        allBtns.forEach(b => b.disabled = true);
+        if (idx === quiz.answer) {
+          btn.classList.add('correct');
+          state.quizCorrect += 1;
+          document.getElementById('rw-quiz-feedback').textContent = "Correct! Nice work.";
+        } else {
+          btn.classList.add('wrong');
+          allBtns[quiz.answer].classList.add('correct');
+          document.getElementById('rw-quiz-feedback').textContent = "Not quite — correct answer highlighted above.";
+        }
+        state.quizAnsweredDate = todayKey;
+        await saveState(state);
+        renderStats(state);
+      });
+      optsContainer.appendChild(btn);
+    });
+
+    if (alreadyAnsweredQuiz) {
+      document.getElementById('rw-quiz-feedback').textContent = "You've already answered today's quiz — come back tomorrow for a new one.";
+    }
+  }
+
+  (async function init() {
+    let state = await loadState();
+    renderStats(state);
+    renderApp(state);
+  })();
+})();
+</script>
